@@ -65,6 +65,26 @@ export const appRouter = router({
   // ============ Auth ============
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
+    login: publicProcedure.input(z.object({ email: z.string().email() })).mutation(async ({ ctx, input }) => {
+      let user = await db.getUserByEmail(input.email);
+      if (!user) {
+        user = await db.createUser({
+          email: input.email,
+          openId: nanoid(),
+          name: input.email.split("@")[0],
+        });
+      }
+
+      const cookieOptions = getSessionCookieOptions(ctx.req);
+      const token = await ctx.signToken({
+        id: user.id,
+        openId: user.openId,
+        email: user.email,
+      });
+
+      ctx.res.cookie(COOKIE_NAME, token, cookieOptions);
+      return { success: true, user };
+    }),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });

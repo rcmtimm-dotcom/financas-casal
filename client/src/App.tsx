@@ -13,6 +13,7 @@ import Insights from "./pages/Insights";
 import Chat from "./pages/Chat";
 import WhatsAppPage from "./pages/WhatsApp";
 import Settings from "./pages/Settings";
+import Login from "./pages/Login";
 import Notifications from "./pages/Notifications";
 import TelegramPage from "./pages/Telegram";
 import Reports from "./pages/Reports";
@@ -24,6 +25,7 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path="/login" component={Login} />
       <Route path={"/dashboard"} nest>
         {() => (
           <DashboardLayout>
